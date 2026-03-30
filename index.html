@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>APEX Market — Всё в одном месте</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black: #080808;
+      --dark: #111111;
+      --card: #161616;
+      --red: #e5141e;
+      --red2: #ff3a42;
+      --blue: #1a4ef5;
+      --sky: #4d8fff;
+      --white: #f8f8f8;
+      --gray: rgba(248,248,248,0.45);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--black); color: var(--white); font-family: 'Nunito', sans-serif; overflow-x: hidden; }
+
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: block; }
+
+    nav {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(8,8,8,0.95); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(229,20,30,0.2);
+      padding: 0 50px; height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Rajdhani', sans-serif; font-size: 1.8rem; font-weight: 700;
+      letter-spacing: 3px; cursor: pointer;
+      background: linear-gradient(90deg, var(--red), var(--red2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-logo span { -webkit-text-fill-color: var(--white); }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-link {
+      background: none; border: none; color: rgba(248,248,248,0.5);
+      font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+      padding: 8px 14px; border-radius: 4px; transition: all 0.25s;
+    }
+    .nav-link:hover, .nav-link.active { color: var(--white); background: rgba(229,20,30,0.15); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-search {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--white); padding: 8px 16px; border-radius: 4px;
+      font-family: 'Nunito', sans-serif; font-size: 0.8rem; width: 180px;
+      outline: none; transition: border-color 0.3s;
+    }
+    .nav-search:focus { border-color: var(--red); }
+    .cart-btn {
+      background: var(--red); color: var(--white); border: none;
+      padding: 9px 20px; border-radius: 4px;
+      font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 1px; cursor: pointer; transition: all 0.3s;
+      white-space: nowrap;
+    }
+    .cart-btn:hover { background: var(--red2); transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: calc(100vh - 68px);
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center; padding: 60px 50px;
+      background:
+        radial-gradient(ellipse at 80% 30%, rgba(229,20,30,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 20% 70%, rgba(26,78,245,0.1) 0%, transparent 50%),
+        var(--black);
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: 'APEX';
+      position: absolute; right: -20px; bottom: -60px;
+      font-family: 'Rajdhani', sans-serif; font-size: 26vw; font-weight: 700;
+      color: rgba(229,20,30,0.03); pointer-events: none; line-height: 1;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: rgba(229,20,30,0.12); border: 1px solid rgba(229,20,30,0.3);
+      color: var(--red2); font-size: 0.68rem; font-weight: 700;
+      letter-spacing: 4px; text-transform: uppercase; padding: 6px 16px;
+      margin-bottom: 24px; animation: fadeUp 0.7s ease both;
+    }
+    .hero h1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(3.8rem, 8vw, 8rem); font-weight: 700;
+      line-height: 0.92; letter-spacing: 1px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    .hero h1 .red { color: var(--red); }
+    .hero h1 .blue { background: linear-gradient(135deg, var(--sky), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-sub {
+      margin-top: 20px; font-size: 1rem; font-weight: 300;
+      color: var(--gray); max-width: 420px; line-height: 1.7;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+    .hero-actions { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; animation: fadeUp 0.7s 0.3s ease both; }
+    .btn-primary {
+      background: var(--red); color: var(--white); border: none;
+      padding: 14px 36px; font-family: 'Nunito', sans-serif;
+      font-size: 0.82rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; cursor: pointer; border-radius: 4px;
+      transition: all 0.3s;
+    }
+    .btn-primary:hover { background: var(--red2); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(229,20,30,0.35); }
+    .btn-secondary {
+      background: transparent; color: var(--white);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 14px 36px; font-family: 'Nunito', sans-serif;
+      font-size: 0.82rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; cursor: pointer; border-radius: 4px; transition: all 0.3s;
+    }
+    .btn-secondary:hover { border-color: var(--sky); color: var(--sky); }
+    .hero-stats { display: flex; gap: 36px; margin-top: 48px; animation: fadeUp 0.7s 0.4s ease both; }
+    .stat-n { font-family: 'Rajdhani', sans-serif; font-size: 2.4rem; font-weight: 700; color: var(--red); line-height: 1; }
+    .stat-l { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(248,248,248,0.3); margin-top: 3px; }
+    .hero-visual { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; }
+    .hero-collage {
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+      gap: 12px; max-width: 480px; width: 100%;
+      animation: fadeUp 0.7s 0.15s ease both;
+    }
+    .hero-collage-item {
+      border-radius: 8px; overflow: hidden; position: relative;
+      background: var(--card);
+    }
+    .hero-collage-item:first-child { grid-row: span 2; }
+    .hero-collage-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s; }
+    .hero-collage-item:hover img { transform: scale(1.06); }
+    .hero-collage-item .label {
+      position: absolute; bottom: 10px; left: 10px;
+      background: rgba(8,8,8,0.8); backdrop-filter: blur(8px);
+      color: var(--white); font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; border-radius: 3px;
+    }
+
+    .cat-bar {
+      background: var(--dark); border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding: 0 50px; display: flex; gap: 0; overflow-x: auto;
+    }
+    .cat-btn {
+      background: none; border: none; color: rgba(248,248,248,0.45);
+      font-family: 'Nunito', sans-serif; font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+      padding: 16px 20px; white-space: nowrap; border-bottom: 2px solid transparent;
+      transition: all 0.25s;
+    }
+    .cat-btn:hover { color: var(--white); }
+    .cat-btn.active { color: var(--red); border-bottom-color: var(--red); }
+
+    .marquee { overflow: hidden; padding: 14px 0; background: var(--red); }
+    .marquee-inner { display: flex; gap: 50px; animation: marquee 18s linear infinite; white-space: nowrap; }
+    .m-item { font-family: 'Rajdhani', sans-serif; font-size: 0.95rem; font-weight: 600; letter-spacing: 4px; color: rgba(255,255,255,0.7); display: flex; align-items: center; gap: 20px; }
+    .m-item span { color: rgba(255,255,255,0.4); }
+
+    .section { padding: 70px 50px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; }
+    .sec-tag { font-size: 0.65rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--red); margin-bottom: 8px; }
+    .sec-title { font-family: 'Rajdhani', sans-serif; font-size: clamp(2rem, 3.5vw, 3.2rem); font-weight: 700; letter-spacing: 1px; line-height: 1; }
+    .see-all-btn {
+      background: none; border: 1px solid rgba(255,255,255,0.15); color: var(--gray);
+      font-family: 'Nunito', sans-serif; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+      padding: 9px 20px; border-radius: 4px; transition: all 0.3s;
+    }
+    .see-all-btn:hover { border-color: var(--red); color: var(--red); }
+
+    .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+    .prod-card {
+      background: var(--card); border-radius: 8px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: transform 0.3s, border-color 0.3s; cursor: pointer;
+    }
+    .prod-card:hover { transform: translateY(-6px); border-color: rgba(229,20,30,0.3); }
+    .prod-img { aspect-ratio: 1; overflow: hidden; background: #1a1a1a; position: relative; display: flex; align-items: center; justify-content: center; }
+    .prod-img img { width: 85%; height: 85%; object-fit: contain; transition: transform 0.5s; }
+    .prod-card:hover .prod-img img { transform: scale(1.08); }
+    .prod-badge { position: absolute; top: 10px; left: 10px; font-size: 0.58rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 9px; border-radius: 3px; }
+    .badge-red { background: var(--red); color: #fff; }
+    .badge-blue { background: var(--blue); color: #fff; }
+    .badge-white { background: var(--white); color: var(--black); }
+    .prod-info { padding: 16px 18px 18px; }
+    .prod-cat { font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: rgba(248,248,248,0.3); font-weight: 600; margin-bottom: 5px; }
+    .prod-name { font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 12px; line-height: 1.2; }
+    .prod-foot { display: flex; justify-content: space-between; align-items: center; }
+    .prod-price { font-size: 1rem; font-weight: 700; }
+    .prod-price .old { font-size: 0.78rem; color: rgba(248,248,248,0.25); text-decoration: line-through; margin-right: 7px; font-weight: 400; }
+    .add-cart {
+      background: var(--red); color: #fff; border: none;
+      width: 36px; height: 36px; border-radius: 4px; font-size: 1.3rem;
+      cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center;
+    }
+    .add-cart:hover { background: var(--red2); transform: scale(1.1); }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+    .cat-card {
+      background: var(--card); border-radius: 8px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer; transition: all 0.3s; text-align: center; padding: 28px 16px;
+    }
+    .cat-card:hover { border-color: var(--red); transform: translateY(-4px); }
+    .cat-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .cat-name { font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: 1px; margin-bottom: 4px; }
+    .cat-count { font-size: 0.68rem; color: var(--gray); letter-spacing: 1px; }
+
+    .banners { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 0 50px 70px; }
+    .banner-card {
+      border-radius: 8px; overflow: hidden; position: relative;
+      min-height: 220px; display: flex; align-items: center;
+      cursor: pointer;
+    }
+    .banner-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .banner-card:hover img { transform: scale(1.04); }
+    .banner-card .overlay { position: absolute; inset: 0; }
+    .banner-red .overlay { background: linear-gradient(135deg, rgba(229,20,30,0.85) 0%, rgba(229,20,30,0.3) 100%); }
+    .banner-blue .overlay { background: linear-gradient(135deg, rgba(26,78,245,0.85) 0%, rgba(26,78,245,0.3) 100%); }
+    .banner-content { position: relative; z-index: 1; padding: 32px; }
+    .banner-content h3 { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
+    .banner-content p { font-size: 0.85rem; color: rgba(255,255,255,0.75); margin-bottom: 18px; }
+    .btn-white { background: #fff; color: var(--black); border: none; padding: 9px 22px; border-radius: 4px; font-family: 'Nunito', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: opacity 0.3s; }
+    .btn-white:hover { opacity: 0.85; }
+
+    .gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .gender-card {
+      border-radius: 8px; overflow: hidden; position: relative;
+      min-height: 340px; cursor: pointer;
+    }
+    .gender-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; display: block; }
+    .gender-card:hover img { transform: scale(1.04); }
+    .gender-card .g-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,8,8,0.85) 0%, transparent 60%); }
+    .gender-card .g-content { position: absolute; bottom: 28px; left: 28px; }
+    .gender-card .g-content h3 { font-family: 'Rajdhani', sans-serif; font-size: 2.2rem; font-weight: 700; letter-spacing: 2px; margin-bottom: 8px; }
+    .gender-card .g-content p { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 14px; }
+
+    .season-tabs { display: flex; gap: 8px; margin-bottom: 36px; flex-wrap: wrap; }
+    .season-tab {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+      color: var(--gray); font-family: 'Nunito', sans-serif;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; cursor: pointer; padding: 9px 20px;
+      border-radius: 4px; transition: all 0.25s;
+    }
+    .season-tab:hover { color: var(--white); }
+    .season-tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    footer {
+      background: var(--dark); border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 60px 50px 30px;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+    }
+    .f-logo { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: 3px; background: linear-gradient(90deg, var(--red), var(--red2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+    .f-desc { font-size: 0.85rem; color: rgba(248,248,248,0.3); line-height: 1.65; max-width: 240px; }
+    footer h4 { font-size: 0.62rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: rgba(248,248,248,0.3); margin-bottom: 18px; }
+    footer ul { list-style: none; }
+    footer ul li { margin-bottom: 10px; }
+    footer ul li a { color: rgba(248,248,248,0.5); text-decoration: none; font-size: 0.88rem; transition: color 0.3s; cursor: pointer; }
+    footer ul li a:hover { color: var(--red); }
+    .f-bottom { border-top: 1px solid rgba(255,255,255,0.05); padding: 20px 50px; display: flex; justify-content: space-between; font-size: 0.72rem; color: rgba(248,248,248,0.18); }
+
+    .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+    .cart-sidebar {
+      position: fixed; top: 0; right: -420px; width: 420px; height: 100vh;
+      background: var(--dark); z-index: 301; transition: right 0.4s cubic-bezier(0.23,1,0.32,1);
+      display: flex; flex-direction: column;
+      border-left: 1px solid rgba(255,255,255,0.08);
+    }
+    .cart-sidebar.open { right: 0; }
+    .cart-header { padding: 24px 28px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; }
+    .cart-header h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: 700; letter-spacing: 2px; }
+    .close-btn { background: none; border: none; color: var(--gray); font-size: 1.5rem; cursor: pointer; transition: color 0.3s; }
+    .close-btn:hover { color: var(--white); }
+    .cart-items { flex: 1; overflow-y: auto; padding: 20px 28px; }
+    .cart-empty { text-align: center; padding: 60px 20px; color: var(--gray); }
+    .cart-empty .icon { font-size: 3rem; margin-bottom: 14px; }
+    .cart-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .cart-item-img { width: 60px; height: 60px; background: #1a1a1a; border-radius: 6px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .cart-item-img img { width: 80%; height: 80%; object-fit: contain; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    .cart-item-price { font-size: 0.82rem; color: var(--red); font-weight: 700; }
+    .cart-item-remove { background: none; border: none; color: rgba(248,248,248,0.25); cursor: pointer; font-size: 1.1rem; transition: color 0.3s; align-self: flex-start; }
+    .cart-item-remove:hover { color: var(--red); }
+    .cart-footer { padding: 20px 28px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .cart-total { display: flex; justify-content: space-between; margin-bottom: 16px; font-weight: 700; font-size: 1rem; }
+    .checkout-btn { width: 100%; background: var(--red); color: #fff; border: none; padding: 14px; border-radius: 6px; font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: background 0.3s; }
+    .checkout-btn:hover { background: var(--red2); }
+
+    .notif { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--dark); border: 1px solid rgba(229,20,30,0.4); color: var(--white); padding: 12px 28px; font-size: 0.8rem; font-weight: 600; letter-spacing: 1px; z-index: 400; border-radius: 6px; opacity: 0; transition: all 0.4s cubic-bezier(0.23,1,0.32,1); white-space: nowrap; }
+    .notif.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="goPage('home')">APEX<span> MARKET</span></div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="goPage('home')">Главная</button>
+    <button class="nav-link" onclick="goPage('clothes')">Одежда</button>
+    <button class="nav-link" onclick="goPage('electronics')">Электроника</button>
+    <button class="nav-link" onclick="goPage('accessories')">Аксессуары</button>
+    <button class="nav-link" onclick="goPage('seasonal')">Сезонное</button>
+  </div>
+  <div class="nav-right">
+    <input class="nav-search" placeholder="Поиск товаров..."/>
+    <button class="cart-btn" onclick="toggleCart()">🛒 Корзина (<span id="cart-count">0</span>)</button>
+  </div>
+</nav>
+
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-eyebrow">★ Новый сезон 2025</div>
+      <h1>ВСЁ<br><span class="red">В ОДНОМ</span><br><span class="blue">МЕСТЕ.</span></h1>
+      <p class="hero-sub">Одежда, электроника, аксессуары — для мужчин и женщин. Лучшие бренды по лучшим ценам.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="goPage('clothes')">Смотреть каталог</button>
+        <button class="btn-secondary" onclick="goPage('seasonal')">Сезонное</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-n">2000+</div><div class="stat-l">Товаров</div></div>
+        <div><div class="stat-n">4.9★</div><div class="stat-l">Рейтинг</div></div>
+        <div><div class="stat-n">1-2д</div><div class="stat-l">Доставка</div></div>
+        <div><div class="stat-n">24/7</div><div class="stat-l">Поддержка</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-collage">
+        <div class="hero-collage-item" style="min-height:320px">
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80" alt="Fashion"/>
+          <div class="label">Одежда</div>
+        </div>
+        <div class="hero-collage-item">
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&q=80" alt="Headphones"/>
+          <div class="label">Наушники</div>
+        </div>
+        <div class="hero-collage-item">
+          <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&q=80" alt="Watch"/>
+          <div class="label">Аксессуары</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee">
+    <div class="marquee-inner">
+      <div class="m-item">НОВАЯ КОЛЛЕКЦИЯ <span>✦</span></div>
+      <div class="m-item">БЕСПЛАТНАЯ ДОСТАВКА <span>✦</span></div>
+      <div class="m-item">СКИДКИ ДО 50% <span>✦</span></div>
+      <div class="m-item">ПРЕМИУМ БРЕНДЫ <span>✦</span></div>
+      <div class="m-item">ГАРАНТИЯ КАЧЕСТВА <span>✦</span></div>
+      <div class="m-item">НОВАЯ КОЛЛЕКЦИЯ <span>✦</span></div>
+      <div class="m-item">БЕСПЛАТНАЯ ДОСТАВКА <span>✦</span></div>
+      <div class="m-item">СКИДКИ ДО 50% <span>✦</span></div>
+      <div class="m-item">ПРЕМИУМ БРЕНДЫ <span>✦</span></div>
+      <div class="m-item">ГАРАНТИЯ КАЧЕСТВА <span>✦</span></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">★ Разделы</div>
+        <h2 class="sec-title">КАТЕГОРИИ</h2>
+      </div>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="goPage('clothes')"><div class="cat-icon">👔</div><div class="cat-name">Одежда</div><div class="cat-count">840 товаров</div></div>
+      <div class="cat-card" onclick="goPage('electronics')"><div class="cat-icon">🎧</div><div class="cat-name">Наушники</div><div class="cat-count">120 товаров</div></div>
+      <div class="cat-card" onclick="goPage('electronics')"><div class="cat-icon">📱</div><div class="cat-name">Гаджеты</div><div class="cat-count">300 товаров</div></div>
+      <div class="cat-card" onclick="goPage('accessories')"><div class="cat-icon">⌚</div><div class="cat-name">Часы</div><div class="cat-count">200 товаров</div></div>
+      <div class="cat-card" onclick="goPage('accessories')"><div class="cat-icon">👜</div><div class="cat-name">Сумки</div><div class="cat-count">180 товаров</div></div>
+      <div class="cat-card" onclick="goPage('seasonal')"><div class="cat-icon">🌸</div><div class="cat-name">Сезонное</div><div class="cat-count">400 товаров</div></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">★ Хиты продаж</div>
+        <h2 class="sec-title">ПОПУЛЯРНОЕ</h2>
+      </div>
+      <button class="see-all-btn" onclick="goPage('clothes')">Все товары</button>
+    </div>
+    <div class="prod-grid">
+      <div class="prod-card">
+        <div class="prod-img">
+          <div class="prod-badge badge-red">Хит</div>
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300&q=80" alt="Sneakers"/>
+        </div>
+        <div class="prod-info">
+          <div class="prod-cat">Обувь — Унисекс</div>
+          <div class="prod-name">Air Runner Pro</div>
+          <div class="prod-foot"><div class="prod-price"><span class="old">$120</span>$89</div><button class="add-cart" onclick="addToCart('Air Runner Pro', 89, this)">+</button></div>
+        </div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img">
+          <div class="prod-badge badge-blue">New</div>
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&q=80" alt="Headphones"/>
+        </div>
+        <div class="prod-info">
+          <div class="prod-cat">Наушники — Беспроводные</div>
+          <div class="prod-name">SoundMax X9</div>
+          <div class="prod-foot"><div class="prod-price">$149</div><button class="add-cart" onclick="addToCart('SoundMax X9', 149, this)">+</button></div>
+        </div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img">
+          <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&q=80" alt="Watch"/>
+        </div>
+        <div class="prod-info">
+          <div class="prod-cat">Аксессуары — Часы</div>
+          <div class="prod-name">Chrono Elite</div>
+          <div class="prod-foot"><div class="prod-price">$220</div><button class="add-cart" onclick="addToCart('Chrono Elite', 220, this)">+</button></div>
+        </div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img">
+          <div class="prod-badge badge-red">Sale</div>
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&q=80" alt="Jacket"/>
+        </div>
+        <div class="prod-info">
+          <div class="prod-cat">Одежда — Мужское</div>
+          <div class="prod-name">Urban Jacket</div>
+          <div class="prod-foot"><div class="prod-price"><span class="old">$180</span>$130</div><button class="add-cart" onclick="addToCart('Urban Jacket', 130, this)">+</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="banners">
+    <div class="banner-card banner-red" onclick="goPage('clothes')">
+      <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&q=80" alt="Men"/>
+      <div class="overlay"></div>
+      <div class="banner-content">
+        <h3>ДЛЯ МУЖЧИН</h3>
+        <p>Стиль и комфорт в каждой детали</p>
+        <button class="btn-white">Смотреть</button>
+      </div>
+    </div>
+    <div class="banner-card banner-blue" onclick="goPage('clothes')">
+      <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=600&q=80" alt="Women"/>
+      <div class="overlay"></div>
+      <div class="banner-content">
+        <h3>ДЛЯ ЖЕНЩИН</h3>
+        <p>Элегантность и современный стиль</p>
+        <button class="btn-white">Смотреть</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>
+      <div class="f-logo">APEX MARKET</div>
+      <p class="f-desc">Ваш универсальный магазин — одежда, электроника, аксессуары. Всё лучшее в одном месте.</p>
+    </div>
+    <div><h4>Каталог</h4><ul><li><a onclick="goPage('clothes')">Одежда</a></li><li><a onclick="goPage('electronics')">Электроника</a></li><li><a onclick="goPage('accessories')">Аксессуары</a></li><li><a onclick="goPage('seasonal')">Сезонное</a></li></ul></div>
+    <div><h4>Клиентам</h4><ul><li><a>Доставка</a></li><li><a>Возврат</a></li><li><a>Гарантия</a></li><li><a>Контакты</a></li></ul></div>
+    <div><h4>Компания</h4><ul><li><a>О нас</a></li><li><a>Карьера</a></li><li><a>Партнёрам</a></li><li><a>Блог</a></li></ul></div>
+  </footer>
+  <div class="f-bottom"><span>© 2025 APEX Market. Все права защищены.</span><span>Сделано с ❤️ Алёра</span></div>
+</div>
+
+<div class="page" id="page-clothes">
+  <div class="cat-bar">
+    <button class="cat-btn active" onclick="filterCat(this,'all')">Все</button>
+    <button class="cat-btn" onclick="filterCat(this,'men')">Мужское</button>
+    <button class="cat-btn" onclick="filterCat(this,'women')">Женское</button>
+    <button class="cat-btn" onclick="filterCat(this,'sport')">Спорт</button>
+    <button class="cat-btn" onclick="filterCat(this,'office')">Офис</button>
+    <button class="cat-btn" onclick="filterCat(this,'gaming')">Гейминг</button>
+  </div>
+  <section class="section">
+    <div class="sec-head">
+      <div><div class="sec-tag">★ Коллекция</div><h2 class="sec-title">ОДЕЖДА</h2></div>
+    </div>
+
+    <div class="gender-grid" style="margin-bottom:50px">
+      <div class="gender-card">
+        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&q=80" alt="Men"/>
+        <div class="g-overlay"></div>
+        <div class="g-content">
+          <h3>МУЖСКОЕ</h3>
+          <p>Стиль для современного мужчины</p>
+          <button class="btn-primary" onclick="filterCat(null,'men')">Смотреть</button>
+        </div>
+      </div>
+      <div class="gender-card">
+        <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=600&q=80" alt="Women"/>
+        <div class="g-overlay"></div>
+        <div class="g-content">
+          <h3>ЖЕНСКОЕ</h3>
+          <p>Элегантность и современность</p>
+          <button class="btn-primary" onclick="filterCat(null,'women')">Смотреть</button>
+        </div>
+      </div>
+    </div>
+    <div class="prod-grid" id="clothes-grid">
+      <div class="prod-card" data-cat="men">
+        <div class="prod-img"><div class="prod-badge badge-red">Хит</div><img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Мужское — Повседневное</div><div class="prod-name">Classic Tee White</div><div class="prod-foot"><div class="prod-price">$35</div><button class="add-cart" onclick="addToCart('Classic Tee White',35,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-cat="men">
+        <div class="prod-img"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Мужское — Верхняя одежда</div><div class="prod-name">Urban Jacket</div><div class="prod-foot"><div class="prod-price"><span class="old">$180</span>$130</div><button class="add-cart" onclick="addToCart('Urban Jacket',130,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-cat="women">
+        <div class="prod-img"><div class="prod-badge badge-blue">New</div><img src="https://images.unsplash.com/photo-1485231183945-fffde7cc051e?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Женское — Casual</div><div class="prod-name">Soft Knit Dress</div><div class="prod-foot"><div class="prod-price">$75</div><button class="add-cart" onclick="addToCart('Soft Knit Dress',75,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-cat="sport">
+        <div class="prod-img"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Спорт — Обувь</div><div class="prod-name">Air Runner Pro</div><div class="prod-foot"><div class="prod-price"><span class="old">$120</span>$89</div><button class="add-cart" onclick="addToCart('Air Runner Pro',89,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-cat="office">
+        <div class="prod-img"><div class="prod-badge badge-white">Офис</div><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Офис — Мужское</div><div class="prod-name">Business Suit</div><div class="prod-foot"><div class="prod-price">$290</div><button class="add-cart" onclick="addToCart('Business Suit',290,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-cat="gaming">
+        <div class="prod-img"><div class="prod-badge badge-blue">Gaming</div><img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Гейминг — Унисекс</div><div class="prod-name">Gamer Hoodie</div><div class="prod-foot"><div class="prod-price">$65</div><button class="add-cart" onclick="addToCart('Gamer Hoodie',65,this)">+</button></div></div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div><div class="f-logo">APEX MARKET</div><p class="f-desc">Ваш универсальный магазин.</p></div>
+    <div><h4>Каталог</h4><ul><li><a onclick="goPage('home')">Главная</a></li><li><a onclick="goPage('electronics')">Электроника</a></li><li><a onclick="goPage('accessories')">Аксессуары</a></li></ul></div>
+    <div><h4>Помощь</h4><ul><li><a>Доставка</a></li><li><a>Возврат</a></li><li><a>Контакты</a></li></ul></div>
+    <div><h4>Компания</h4><ul><li><a>О нас</a></li><li><a>Блог</a></li></ul></div>
+  </footer>
+  <div class="f-bottom"><span>© 2025 APEX Market.</span><span>Сделано с ❤️ для Алёра</span></div>
+</div>
+
+<div class="page" id="page-electronics">
+  <div class="cat-bar">
+    <button class="cat-btn active">Все</button>
+    <button class="cat-btn">Наушники</button>
+    <button class="cat-btn">Смартфоны</button>
+    <button class="cat-btn">Ноутбуки</button>
+    <button class="cat-btn">Игровые</button>
+  </div>
+  <section class="section">
+    <div class="sec-head">
+      <div><div class="sec-tag">★ Техника</div><h2 class="sec-title">ЭЛЕКТРОНИКА</h2></div>
+    </div>
+    <div class="prod-grid">
+      <div class="prod-card">
+        <div class="prod-img"><div class="prod-badge badge-red">Хит</div><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Наушники — Беспроводные</div><div class="prod-name">SoundMax X9</div><div class="prod-foot"><div class="prod-price">$149</div><button class="add-cart" onclick="addToCart('SoundMax X9',149,this)">+</button></div></div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img"><div class="prod-badge badge-blue">New</div><img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Наушники — Вкладыши</div><div class="prod-name">BudPro Ultra</div><div class="prod-foot"><div class="prod-price"><span class="old">$99</span>$79</div><button class="add-cart" onclick="addToCart('BudPro Ultra',79,this)">+</button></div></div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img"><img src="https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Смартфон — Android</div><div class="prod-name">PhoneX 15 Pro</div><div class="prod-foot"><div class="prod-price">$899</div><button class="add-cart" onclick="addToCart('PhoneX 15 Pro',899,this)">+</button></div></div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img"><div class="prod-badge badge-blue">Gaming</div><img src="https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Ноутбук — Игровой</div><div class="prod-name">GameBook Pro</div><div class="prod-foot"><div class="prod-price">$1299</div><button class="add-cart" onclick="addToCart('GameBook Pro',1299,this)">+</button></div></div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img"><img src="https://images.unsplash.com/photo-1593640408182-31c228fa9dae?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Наушники — Студийные</div><div class="prod-name">Studio Master</div><div class="prod-foot"><div class="prod-price"><span class="old">$250</span>$199</div><button class="add-cart" onclick="addToCart('Studio Master',199,this)">+</button></div></div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img"><div class="prod-badge badge-red">Sale</div><img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Смарт-часы</div><div class="prod-name">SmartWatch S3</div><div class="prod-foot"><div class="prod-price"><span class="old">$299</span>$199</div><button class="add-cart" onclick="addToCart('SmartWatch S3',199,this)">+</button></div></div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div><div class="f-logo">APEX MARKET</div><p class="f-desc">Ваш универсальный магазин.</p></div>
+    <div><h4>Каталог</h4><ul><li><a onclick="goPage('home')">Главная</a></li><li><a onclick="goPage('clothes')">Одежда</a></li><li><a onclick="goPage('accessories')">Аксессуары</a></li></ul></div>
+    <div><h4>Помощь</h4><ul><li><a>Доставка</a></li><li><a>Возврат</a></li></ul></div>
+    <div><h4>Компания</h4><ul><li><a>О нас</a></li></ul></div>
+  </footer>
+  <div class="f-bottom"><span>© 2025 APEX Market.</span><span>Сделано с ❤️ для Алёра</span></div>
+</div>
+
+<div class="page" id="page-accessories">
+  <section class="section">
+    <div class="sec-head">
+      <div><div class="sec-tag">★ Аксессуары</div><h2 class="sec-title">АКСЕССУАРЫ</h2></div>
+    </div>
+    <div class="prod-grid">
+      <div class="prod-card">
+        <div class="prod-img"><div class="prod-badge badge-red">Хит</div><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Часы — Мужские</div><div class="prod-name">Chrono Elite</div><div class="prod-foot"><div class="prod-price">$220</div><button class="add-cart" onclick="addToCart('Chrono Elite',220,this)">+</button></div></div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img"><div class="prod-badge badge-blue">New</div><img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Сумки — Женские</div><div class="prod-name">Monaco Bag</div><div class="prod-foot"><div class="prod-price">$180</div><button class="add-cart" onclick="addToCart('Monaco Bag',180,this)">+</button></div></div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img"><img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Рюкзаки — Унисекс</div><div class="prod-name">Urban Pack</div><div class="prod-foot"><div class="prod-price">$95</div><button class="add-cart" onclick="addToCart('Urban Pack',95,this)">+</button></div></div>
+      </div>
+      <div class="prod-card">
+        <div class="prod-img"><div class="prod-badge badge-red">Sale</div><img src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Часы — Женские</div><div class="prod-name">Lady Rose Watch</div><div class="prod-foot"><div class="prod-price"><span class="old">$150</span>$110</div><button class="add-cart" onclick="addToCart('Lady Rose Watch',110,this)">+</button></div></div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div><div class="f-logo">APEX MARKET</div><p class="f-desc">Ваш универсальный магазин.</p></div>
+    <div><h4>Каталог</h4><ul><li><a onclick="goPage('home')">Главная</a></li><li><a onclick="goPage('clothes')">Одежда</a></li><li><a onclick="goPage('electronics')">Электроника</a></li></ul></div>
+    <div><h4>Помощь</h4><ul><li><a>Доставка</a></li><li><a>Возврат</a></li></ul></div>
+    <div><h4>Компания</h4><ul><li><a>О нас</a></li></ul></div>
+  </footer>
+  <div class="f-bottom"><span>© 2025 APEX Market.</span><span>Сделано с ❤️ для Алёра</span></div>
+</div>
+
+<div class="page" id="page-seasonal">
+  <section class="section">
+    <div class="sec-head">
+      <div><div class="sec-tag">★ Сезонные коллекции</div><h2 class="sec-title">СЕЗОННОЕ</h2></div>
+    </div>
+    <div class="season-tabs">
+      <button class="season-tab active" onclick="switchSeason(this,'spring')">🌸 Весна</button>
+      <button class="season-tab" onclick="switchSeason(this,'summer')">☀️ Лето</button>
+      <button class="season-tab" onclick="switchSeason(this,'autumn')">🍂 Осень</button>
+      <button class="season-tab" onclick="switchSeason(this,'winter')">❄️ Зима</button>
+    </div>
+    <div class="prod-grid" id="season-grid">
+      <div class="prod-card" data-season="spring">
+        <div class="prod-img"><div class="prod-badge badge-blue">Весна</div><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Весна — Женское</div><div class="prod-name">Spring Dress</div><div class="prod-foot"><div class="prod-price">$85</div><button class="add-cart" onclick="addToCart('Spring Dress',85,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-season="spring">
+        <div class="prod-img"><img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Весна — Мужское</div><div class="prod-name">Light Bomber</div><div class="prod-foot"><div class="prod-price">$110</div><button class="add-cart" onclick="addToCart('Light Bomber',110,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-season="summer">
+        <div class="prod-img"><div class="prod-badge badge-red">Лето</div><img src="https://images.unsplash.com/photo-1562157873-818bc0726f68?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Лето — Унисекс</div><div class="prod-name">Summer Tee Pack</div><div class="prod-foot"><div class="prod-price">$45</div><button class="add-cart" onclick="addToCart('Summer Tee Pack',45,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-season="autumn">
+        <div class="prod-img"><div class="prod-badge badge-red">Осень</div><img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Осень — Мужское</div><div class="prod-name">Autumn Parka</div><div class="prod-foot"><div class="prod-price"><span class="old">$200</span>$155</div><button class="add-cart" onclick="addToCart('Autumn Parka',155,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-season="winter">
+        <div class="prod-img"><div class="prod-badge badge-blue">Зима</div><img src="https://images.unsplash.com/photo-1578587018452-892bacefd3f2?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Зима — Унисекс</div><div class="prod-name">Puffer Coat XL</div><div class="prod-foot"><div class="prod-price">$220</div><button class="add-cart" onclick="addToCart('Puffer Coat XL',220,this)">+</button></div></div>
+      </div>
+      <div class="prod-card" data-season="winter">
+        <div class="prod-img"><img src="https://images.unsplash.com/photo-1545289414-1c3cb1c06238?w=300&q=80" alt=""/></div>
+        <div class="prod-info"><div class="prod-cat">Зима — Аксессуары</div><div class="prod-name">Wool Scarf Set</div><div class="prod-foot"><div class="prod-price">$55</div><button class="add-cart" onclick="addToCart('Wool Scarf Set',55,this)">+</button></div></div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div><div class="f-logo">APEX MARKET</div><p class="f-desc">Ваш универсальный магазин.</p></div>
+    <div><h4>Каталог</h4><ul><li><a onclick="goPage('home')">Главная</a></li><li><a onclick="goPage('clothes')">Одежда</a></li><li><a onclick="goPage('electronics')">Электроника</a></li></ul></div>
+    <div><h4>Помощь</h4><ul><li><a>Доставка</a></li><li><a>Возврат</a></li></ul></div>
+    <div><h4>Компания</h4><ul><li><a>О нас</a></li></ul></div>
+  </footer>
+  <div class="f-bottom"><span>© 2025 APEX Market.</span><span>Сделано с ❤️ Алёра</span></div>
+</div>
+
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h3>КОРЗИНА</h3>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty"><div class="icon">🛒</div><p>Корзина пуста</p></div>
+  </div>
+  <div class="cart-footer" id="cart-footer" style="display:none">
+    <div class="cart-total"><span>Итого:</span><span id="cart-total">$0</span></div>
+    <button class="checkout-btn" onclick="notify('Оформление заказа...')">Оформить заказ</button>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+  function goPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    const map = {home:0, clothes:1, electronics:2, accessories:3, seasonal:4};
+    document.querySelectorAll('.nav-link')[map[name]]?.classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  let cart = [];
+  function toggleCart() {
+    document.getElementById('cart-overlay').classList.toggle('open');
+    document.getElementById('cart-sidebar').classList.toggle('open');
+  }
+  function addToCart(name, price, btn) {
+    const existing = cart.find(i => i.name === name);
+    if (existing) { existing.qty++; }
+    else { cart.push({name, price, qty:1}); }
+    updateCart();
+    notify('✓ ' + name + ' добавлен в корзину!');
+    btn.textContent = '✓';
+    btn.style.background = '#16a34a';
+    setTimeout(() => { btn.textContent = '+'; btn.style.background = ''; }, 1500);
+  }
+  function removeFromCart(idx) {
+    cart.splice(idx,1);
+    updateCart();
+  }
+  function updateCart() {
+    const count = cart.reduce((s,i) => s+i.qty, 0);
+    const total = cart.reduce((s,i) => s+i.price*i.qty, 0);
+    document.getElementById('cart-count').textContent = count;
+    document.getElementById('cart-total').textContent = '$' + total;
+    const itemsEl = document.getElementById('cart-items');
+    const footerEl = document.getElementById('cart-footer');
+    if (cart.length === 0) {
+      itemsEl.innerHTML = '<div class="cart-empty"><div class="icon">🛒</div><p>Корзина пуста</p></div>';
+      footerEl.style.display = 'none';
+    } else {
+      footerEl.style.display = 'block';
+      itemsEl.innerHTML = cart.map((item,i) => `
+        <div class="cart-item">
+          <div class="cart-item-img"><div style="font-size:1.8rem;text-align:center">🛍</div></div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">$${item.price} × ${item.qty}</div>
+          </div>
+          <button class="cart-item-remove" onclick="removeFromCart(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  function filterCat(btn, cat) {
+    if (btn) {
+      btn.closest('.cat-bar').querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    const cards = document.querySelectorAll('#clothes-grid .prod-card');
+    cards.forEach(c => {
+      if (cat === 'all' || c.dataset.cat === cat) c.style.display = '';
+      else c.style.display = 'none';
+    });
+  }
+  function switchSeason(btn, season) {
+    document.querySelectorAll('.season-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#season-grid .prod-card').forEach(c => {
+      c.style.display = c.dataset.season === season ? '' : 'none';
+    });
+  }
+
+  function notify(msg) {
+    const n = document.getElementById('notif');
+    n.textContent = msg;
+    n.classList.add('show');
+    setTimeout(() => n.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
